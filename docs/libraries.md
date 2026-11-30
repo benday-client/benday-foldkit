@@ -34,6 +34,23 @@ browser when their operations are called.
 session ownership. It exports no constructor and performs no I/O until the
 identity phase is approved.
 
+### External PDS routing follow-up
+
+When implementing the session and read/write adapters, explicitly select the
+Bluesky AppView for authenticated feed reads, notifications (including seen
+updates), mutes/unmutes and the OAuth account-profile lookup. These requests
+must carry `atproto-proxy: did:web:api.bsky.app#bsky_appview`; independent PDSes
+cannot be assumed to provide a default AppView.
+
+Keep account preferences, repository writes and session operations on the PDS,
+and keep feed feedback routed to its generator's `#bsky_fg` service. Cover
+password and OAuth sessions, including restoration, against a PDS that rejects
+AppView methods without an explicit proxy. This is a requirement for the later
+implementation, not a claim that the foundation currently supports sign-in.
+Until that phase lands, the React client is the only implementation that routes
+these calls for an independent PDS.
+
+
 ## Standalone use
 
 `pnpm test:packages` builds every package without the app, packs real tarballs,
