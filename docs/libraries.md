@@ -47,6 +47,8 @@ and keep feed feedback routed to its generator's `#bsky_fg` service. Cover
 password and OAuth sessions, including restoration, against a PDS that rejects
 AppView methods without an explicit proxy. This is a requirement for the later
 implementation, not a claim that the foundation currently supports sign-in.
+Until that phase lands, the React client is the only implementation that routes
+these calls for an independent PDS.
 
 
 ## Standalone use
