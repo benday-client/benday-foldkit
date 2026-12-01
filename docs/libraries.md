@@ -50,30 +50,29 @@ implementation, not a claim that the foundation currently supports sign-in.
 Until that phase lands, the React client is the only implementation that routes
 these calls for an independent PDS.
 
-### Granular OAuth permissions follow-up
+### Granular OAuth permissions
 
-The identity phase must replace the foundation's `atproto transition:generic`
-with [granular permissions](https://atproto.com/specs/permission). The broad
-scope in the historical foundation acceptance evidence is not a requirement
-to preserve it.
+The foundation metadata already declares [granular permissions](https://atproto.com/specs/permission)
+in `apps/benday/vite/oauthMetadata.ts`, rather than `atproto transition:generic`.
+This does not wait for the identity phase.
 
-Use the React client's `src/lib/oauthMetadata.ts` as the feature inventory,
-then audit the implemented adapters: grant only create/delete for posts,
-likes, reposts, follows and blocks, and name each required RPC method. Bind
-AppView methods to `did:web:api.bsky.app#bsky_appview`. Feed feedback needs
+The inventory follows the React client's `src/lib/oauthMetadata.ts`: only
+create/delete for posts, likes, reposts, follows and blocks, and each required
+RPC method. Audit it again when implementing the session and read/write adapters.
+Bind AppView methods to `did:web:api.bsky.app#bsky_appview`. Feed feedback needs
 `rpc:app.bsky.feed.sendInteractions?aud=*` because the selected generator can
 have any DID; that must not become a wildcard RPC-method grant. Preferences
 need read access, not writes. Do not request record updates, other apps'
 collections, uploads, chat, identity changes or account management without
 an implemented feature and its separately approved scope.
 
-Keep hosted metadata, loopback metadata and authorization requests on one
-scope definition. Prove the requested permissions through the real SDK,
-including narrowed record actions, RPC audiences and absence of catch-all
-grants. Preserve existing session storage; an old broad token is not narrowed
-by changing metadata, so document reauthorization rather than claiming a
-silent downgrade. This is a later identity-phase requirement, not a change
-to the foundation's current metadata or an implemented sign-in flow.
+The identity phase must reuse one scope definition for hosted metadata,
+loopback metadata and authorization requests. Prove the requested permissions
+through the real SDK, including narrowed record actions, RPC audiences and
+absence of catch-all grants. Preserve existing session storage; an old broad
+token is not narrowed by changing metadata, so document reauthorization rather
+than claiming a silent downgrade. The foundation's served-metadata regression
+covers the grant now; the SDK sign-in flow remains for the identity phase.
 
 
 ## Standalone use
