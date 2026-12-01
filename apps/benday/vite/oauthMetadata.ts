@@ -4,7 +4,27 @@
  * `client_uri` the HTTPS origin, and the single OAuth redirect is
  * `${origin}/feed`.
  */
-export const OAUTH_SCOPE = 'atproto transition:generic'
+// Match the client's feature inventory without granting access to other apps.
+export const OAUTH_SCOPE = [
+  'atproto',
+  'repo:app.bsky.feed.post?action=create&action=delete',
+  'repo:app.bsky.feed.like?action=create&action=delete',
+  'repo:app.bsky.feed.repost?action=create&action=delete',
+  'repo:app.bsky.graph.follow?action=create&action=delete',
+  'repo:app.bsky.graph.block?action=create&action=delete',
+  'rpc:app.bsky.actor.getPreferences?aud=did:web:api.bsky.app%23bsky_appview',
+  'rpc:app.bsky.actor.getProfile?aud=did:web:api.bsky.app%23bsky_appview',
+  'rpc:app.bsky.actor.getProfiles?aud=did:web:api.bsky.app%23bsky_appview',
+  'rpc:app.bsky.feed.getFeed?aud=did:web:api.bsky.app%23bsky_appview',
+  'rpc:app.bsky.feed.getFeedGenerators?aud=did:web:api.bsky.app%23bsky_appview',
+  'rpc:app.bsky.feed.getPosts?aud=did:web:api.bsky.app%23bsky_appview',
+  'rpc:app.bsky.graph.muteActor?aud=did:web:api.bsky.app%23bsky_appview',
+  'rpc:app.bsky.graph.unmuteActor?aud=did:web:api.bsky.app%23bsky_appview',
+  'rpc:app.bsky.notification.listNotifications?aud=did:web:api.bsky.app%23bsky_appview',
+  'rpc:app.bsky.notification.updateSeen?aud=did:web:api.bsky.app%23bsky_appview',
+  // Feedback is method-scoped because each selected generator has its own DID.
+  'rpc:app.bsky.feed.sendInteractions?aud=*',
+].join(' ')
 export const OAUTH_REDIRECT_PATH = '/feed'
 
 export interface OAuthClientMetadata {

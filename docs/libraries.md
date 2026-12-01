@@ -50,6 +50,30 @@ implementation, not a claim that the foundation currently supports sign-in.
 Until that phase lands, the React client is the only implementation that routes
 these calls for an independent PDS.
 
+### Granular OAuth permissions
+
+The foundation metadata already declares [granular permissions](https://atproto.com/specs/permission)
+in `apps/benday/vite/oauthMetadata.ts`, rather than `atproto transition:generic`.
+This does not wait for the identity phase.
+
+The inventory follows the React client's `src/lib/oauthMetadata.ts`: only
+create/delete for posts, likes, reposts, follows and blocks, and each required
+RPC method. Audit it again when implementing the session and read/write adapters.
+Bind AppView methods to `did:web:api.bsky.app#bsky_appview`. Feed feedback needs
+`rpc:app.bsky.feed.sendInteractions?aud=*` because the selected generator can
+have any DID; that must not become a wildcard RPC-method grant. Preferences
+need read access, not writes. Do not request record updates, other apps'
+collections, uploads, chat, identity changes or account management without
+an implemented feature and its separately approved scope.
+
+The identity phase must reuse one scope definition for hosted metadata,
+loopback metadata and authorization requests. Prove the requested permissions
+through the real SDK, including narrowed record actions, RPC audiences and
+absence of catch-all grants. Preserve existing session storage; an old broad
+token is not narrowed by changing metadata, so document reauthorization rather
+than claiming a silent downgrade. The foundation's served-metadata regression
+covers the grant now; the SDK sign-in flow remains for the identity phase.
+
 
 ## Standalone use
 

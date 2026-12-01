@@ -118,7 +118,53 @@ test.describe("anonymous landing", () => {
     expect(metadata.headers()["content-type"]).toContain("application/json");
     const body: unknown = await metadata.json();
     expect(isRecord(body)).toBe(true);
-    expect(isRecord(body) ? body["scope"] : null).toBe("atproto transition:generic");
+    const scope = isRecord(body) ? body["scope"] : undefined;
+    expect(typeof scope).toBe("string");
+    const grants = typeof scope === "string" ? scope.split(" ") : [];
+    const resources = new Set(grants.map((grant) => grant.split(":")[0]));
+    expect(resources.size).toBe(3);
+    expect([...resources]).toEqual(expect.arrayContaining(["atproto", "repo", "rpc"]));
+
+    const records = grants.filter((grant) => grant.startsWith("repo:"));
+    expect(records).toHaveLength(5);
+    expect(records.map((grant) => grant.split("?")[0])).toEqual(
+      expect.arrayContaining([
+        "repo:app.bsky.feed.like",
+        "repo:app.bsky.feed.post",
+        "repo:app.bsky.feed.repost",
+        "repo:app.bsky.graph.block",
+        "repo:app.bsky.graph.follow",
+      ]),
+    );
+    for (const grant of records) {
+      const actions = new URLSearchParams(grant.split("?")[1]).getAll("action");
+      expect(actions).toHaveLength(2);
+      expect(actions).toEqual(expect.arrayContaining(["create", "delete"]));
+    }
+
+    const rpcs = grants.filter((grant) => grant.startsWith("rpc:"));
+    expect(rpcs).toHaveLength(11);
+    expect(rpcs.map((grant) => grant.split("?")[0])).toEqual(
+      expect.arrayContaining([
+        "rpc:app.bsky.actor.getPreferences",
+        "rpc:app.bsky.actor.getProfile",
+        "rpc:app.bsky.actor.getProfiles",
+        "rpc:app.bsky.feed.getFeed",
+        "rpc:app.bsky.feed.getFeedGenerators",
+        "rpc:app.bsky.feed.getPosts",
+        "rpc:app.bsky.feed.sendInteractions",
+        "rpc:app.bsky.graph.muteActor",
+        "rpc:app.bsky.graph.unmuteActor",
+        "rpc:app.bsky.notification.listNotifications",
+        "rpc:app.bsky.notification.updateSeen",
+      ]),
+    );
+    for (const grant of rpcs) {
+      const [method, query] = grant.split("?");
+      expect(new URLSearchParams(query).get("aud")).toBe(
+        method === "rpc:app.bsky.feed.sendInteractions" ? "*" : "did:web:api.bsky.app#bsky_appview",
+      );
+    }
     expect(isRecord(body) ? body["redirect_uris"] : null).toEqual(["https://benday.qex.at/feed"]);
 
     const deep = await request.get("/feed?x=1");
