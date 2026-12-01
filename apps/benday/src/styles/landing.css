@@ -11,14 +11,35 @@
   padding: var(--space-8) var(--page-gutter);
 }
 
+.b-landing > .mono-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.b-landing > .mono-label::before {
+  content: "";
+  flex: 0 0 5px;
+  height: 5px;
+  background: var(--accent);
+}
+
+.b-landing > .mono-label::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--line-faint);
+}
+
 .b-landing__headline {
   margin: 0;
   max-width: 28ch;
   color: var(--ink-heading);
   font-family: var(--font-display);
-  font-size: var(--text-headline);
+  font-size: clamp(var(--text-title), 7vw, 5.5rem);
   font-weight: 400;
-  letter-spacing: 0;
+  letter-spacing: -0.02em;
   line-height: var(--leading-display);
 }
 
@@ -32,48 +53,30 @@
 }
 
 .b-landing__action {
-  display: flex;
-  gap: var(--space-3);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--line);
 }
 
-/* button base, until the shared component sheet lands in the reading phase */
-.b-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  min-height: 36px;
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--line-strong);
-  border-radius: 0;
+.b-landing__action .b-button--solid:not(:disabled) {
   background: transparent;
-  color: var(--ink);
-  font-family: var(--font-mono);
-  font-size: var(--step--1);
-  letter-spacing: normal;
-  line-height: var(--leading-chrome);
-  text-transform: lowercase;
+  color: var(--accent);
 }
 
-.b-button--solid {
-  border-color: var(--fill-solid);
+.b-landing__action .b-button--solid:hover:not(:disabled) {
   background: var(--fill-solid);
   color: var(--on-accent);
 }
 
-.b-button:disabled {
-  border-color: var(--line);
-  background: transparent;
-  color: var(--text-muted);
-  cursor: not-allowed;
+.b-landing__action .b-button::after {
+  content: "";
+  width: 0.5em;
+  height: 1em;
+  margin-left: var(--space-2);
+  background: currentColor;
 }
 
 @media (max-width: 640px) {
   .b-landing {
     padding: var(--space-7) var(--page-gutter);
-  }
-
-  .b-landing__headline {
-    font-size: var(--text-title);
   }
 }
